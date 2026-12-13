@@ -1,11 +1,12 @@
 <?php
 /*
-Plugin Name: Footnotes Tooltip
+Plugin Name: Simple Footnotes Tooltip
+Plugin URI: https://frosteye.net/13050/
 Description: Transforms standard WordPress footnotes into elegant, interactive tooltips.
-Version: 1.0.2
-Author: FROSTEYe
+Version: 1.0.3
+Author: FROSTEYe.net
 Author URI: https://frosteye.net/
-Text Domain: footnotes-tooltip
+Text Domain: simple-footnotes-tooltip
 Requires at least: 6.1
 Requires PHP: 7.4
 */
