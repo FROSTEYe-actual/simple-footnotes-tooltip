@@ -6,7 +6,8 @@
         if (document.querySelector('.footnote-tooltip-container')) return null;
 
         const TOOLTIP_CONTAINER_CLASS = 'footnote-tooltip-container';
-        const FOOTNOTE_LINK_SELECTOR = '.wp-block-footnotes a, sup.wp-block-footnote a, a[href^="#"]';
+        // Restrict trigger to in-text footnote references (anchors inside sup)
+        const FOOTNOTE_LINK_SELECTOR = 'sup.fn a, sup.wp-block-footnote a, sup[id^="fnref"] a';
         const CLOSE_BUTTON_CLASS = 'close-tooltip';
         const OVERLAY_CLASS = 'tooltip-overlay';
         const ID_PREFIX = 'tt-'; // Prefix to avoid ID collisions in the tooltip
@@ -100,68 +101,74 @@
         }
 
         function hideTooltip() {
-            if (!tooltip.classList.contains('visible')) return;
-            tooltip.classList.remove('visible');
-            overlay.classList.remove('visible');
-            
-            if (currentActiveLink) {
-                currentActiveLink.setAttribute('aria-expanded', 'false');
-                currentActiveLink.focus();
-                currentActiveLink = null;
-            }
-            setTimeout(cleanupTooltipContent, 300);
-        }
+    if (!tooltip.classList.contains('visible')) return;
+    tooltip.classList.remove('visible');
+    overlay.classList.remove('visible');
+    
+    if (currentActiveLink) {
+        currentActiveLink.setAttribute('aria-expanded', 'false');
+        currentActiveLink.focus();
+        currentActiveLink = null;
+    }
+    
+    setTimeout(cleanupTooltipContent, 300);
+}
 
         function showTooltip(linkElement) {
-            const href = linkElement.getAttribute('href');
-            const targetId = href ? href.substring(1) : null;
-            if (!targetId) return;
+    // Guard (secondary defense): never show tooltip for links inside the footnotes block
+    if (linkElement.closest('.wp-block-footnotes')) return;
 
-            const source = document.getElementById(targetId);
+    const href = linkElement.getAttribute('href');
+    const targetId = href ? href.substring(1) : null;
+    if (!targetId) return;
 
-            // Validate if the target is a valid footnote element
-            if (source && (source.closest('.wp-block-footnotes') || linkElement.closest('sup'))) {
-                if (tooltip.classList.contains('visible') && currentActiveLink === linkElement) {
-                    hideTooltip();
-                    return;
-                }
+    const source = document.getElementById(targetId);
 
-                while (tooltip.firstChild) tooltip.removeChild(tooltip.firstChild);
-
-                const clone = source.cloneNode(true);
-                transformIdsAndLinks(clone);
-
-                // Sanitize: Remove back-references (return arrows) to avoid UI clutter
-                const backRefs = clone.querySelectorAll('.footnote-backref, .footnote-return, a[href^="#fnref"]');
-                backRefs.forEach(ref => ref.remove());
-
-                // Additional check to filter out links containing return arrow symbols
-                clone.querySelectorAll('a').forEach(link => {
-                    if (link.textContent.includes('↩') || link.textContent.includes('↩︎')) {
-                        link.remove();
-                    }
-                });
-
-                tooltip.appendChild(clone);
-                
-                // Add explicit close button for accessibility
-                const closeBtn = document.createElement('button');
-                closeBtn.className = CLOSE_BUTTON_CLASS;
-                closeBtn.textContent = 'Close';
-                closeBtn.setAttribute('aria-label', 'Close tooltip');
-                closeBtn.onclick = (e) => { e.stopPropagation(); hideTooltip(); };
-                tooltip.appendChild(closeBtn);
-
-                currentActiveLink = linkElement;
-                linkElement.setAttribute('aria-expanded', 'true');
-                tooltip.classList.add('visible');
-                overlay.classList.add('visible');
-
-                positionTooltip(linkElement);
-                tooltip.setAttribute('tabindex', '-1');
-                tooltip.focus();
-            }
+    // Validate if the target is a valid footnote element
+    if (source && (source.closest('.wp-block-footnotes') || linkElement.closest('sup'))) {
+        if (tooltip.classList.contains('visible') && currentActiveLink === linkElement) {
+            hideTooltip();
+            return;
         }
+
+        while (tooltip.firstChild) tooltip.removeChild(tooltip.firstChild);
+
+        const clone = source.cloneNode(true);
+        transformIdsAndLinks(clone);
+
+        // Sanitize: Remove back-references (return arrows) to avoid UI clutter
+        const backRefs = clone.querySelectorAll('.footnote-backref, .footnote-return, a[href^="#fnref"]');
+        backRefs.forEach(ref => ref.remove());
+
+        // Additional check to filter out links containing return arrow symbols
+        clone.querySelectorAll('a').forEach(link => {
+            if (link.textContent.includes('↩') || link.textContent.includes('↩︎')) {
+                link.remove();
+            }
+        });
+
+        tooltip.appendChild(clone);
+        
+        // Add explicit close button for accessibility
+        const closeBtn = document.createElement('button');
+        closeBtn.className = CLOSE_BUTTON_CLASS;
+        closeBtn.textContent = 'ⓧ';
+        closeBtn.setAttribute('aria-label', 'Close tooltip');
+        closeBtn.onclick = (e) => { e.stopPropagation(); hideTooltip(); };
+        tooltip.appendChild(closeBtn);
+
+        currentActiveLink = linkElement;
+        linkElement.setAttribute('aria-expanded', 'true');
+        tooltip.classList.add('visible');
+        overlay.classList.add('visible');
+		
+        requestAnimationFrame(() => {
+            positionTooltip(linkElement);
+            tooltip.setAttribute('tabindex', '-1');
+            tooltip.focus();
+        });
+    }
+}
 
         // Prevent background scrolling on touch devices when overlay is active
         overlay.addEventListener('touchmove', (e) => {
@@ -179,6 +186,11 @@
                 e.preventDefault();
                 hideTooltip();
             } else if (link) {
+                // Guard (primary defense): links inside the footnotes block keep default jump behavior
+                if (link.closest('.wp-block-footnotes')) {
+                    return;
+                }
+
                 const href = link.getAttribute('href');
                 if (href && href.startsWith('#') && document.getElementById(href.substring(1))) {
                     e.preventDefault();
