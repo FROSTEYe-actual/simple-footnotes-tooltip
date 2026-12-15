@@ -29,7 +29,7 @@ A lightweight, zero-dependency vanilla JS plugin that transforms standard WordPr
 ## ⚠️ Requirements & Environment
 
 - **Tested Environment**:
-  - **WordPress**: 7.1 (Compatible with 6.1+)
+  - **WordPress**: 7.2 (Compatible with 6.1+)
   - **PHP**: 8.5.13 (Compatible with 7.4+)
   - **Theme**: Optimized and tested with **Twenty Twenty-Five**.
 - **Browsers**: Modern browsers (Chrome, Safari, Edge, Firefox). **IE is not supported.**
