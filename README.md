@@ -1,7 +1,7 @@
 # 📝 Simple Footnotes Tooltip for WordPress
-![Version](https://img.shields.io/badge/version-1.0.2-blue?style=flat-square)
-![WordPress](https://img.shields.io/badge/WordPress-6.9.4-0073AA?style=flat-square&logo=wordpress)
-![PHP](https://img.shields.io/badge/PHP-8.3.30-777BB4?style=flat-square&logo=php)
+![Version](https://img.shields.io/badge/version-1.0.3-blue?style=flat-square)
+![WordPress](https://img.shields.io/badge/WordPress-7.2-0073AA?style=flat-square&logo=wordpress)
+![PHP](https://img.shields.io/badge/PHP-8.5.13-777BB4?style=flat-square&logo=php)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 
 A lightweight, zero-dependency vanilla JS plugin that transforms standard WordPress footnotes into elegant, interactive tooltips.
